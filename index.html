@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>실시간 참여형 소통 도구 - 참여자</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 1. 방 코드 입력 화면 -->
+  <div id="join-section" class="join-container">
+    <div class="join-card">
+      <div class="logo-icon mb-4"></div>
+      <h1 class="join-title">실시간 참여</h1>
+      <p class="join-subtitle">진행자가 알려준 방 코드를 입력하세요.</p>
+      
+      <div class="input-group">
+        <input type="text" id="join-room-code" class="join-input" placeholder="CODE" maxlength="8" autocomplete="off">
+      </div>
+      
+      <button id="join-btn" class="btn btn-primary w-full">입장하기</button>
+      <div id="join-error" class="text-danger mt-4 text-center hidden"></div>
+    </div>
+  </div>
+
+  <!-- 2. 참여자 활성 화면 (방 접속 후) -->
+  <div id="participant-section" class="participant-layout hidden">
+    <!-- 상단 룸 바 -->
+    <div class="room-bar">
+      <span id="room-title" class="room-bar-title">불러오는 중...</span>
+      <span id="room-code-badge" class="room-bar-code">CODE</span>
+    </div>
+
+    <!-- 대기 화면 -->
+    <div id="state-waiting" class="card waiting-screen">
+      <div class="waiting-spinner"></div>
+      <h3>진행자를 기다리고 있습니다</h3>
+      <p class="text-secondary mt-4">진행자가 문항을 시작하면 화면이 자동으로 전환됩니다.</p>
+    </div>
+
+    <!-- 질문 제출 카드 -->
+    <div id="state-question" class="card question-card hidden">
+      <h2 id="question-text" class="question-text">질문 내용</h2>
+      
+      <!-- 선택형 문항 컨테이너 -->
+      <div id="choice-container" class="options-grid hidden">
+        <!-- 동적으로 옵션 버튼들이 렌더링됨 -->
+      </div>
+
+      <!-- 서답형 문항 컨테이너 -->
+      <div id="text-container" class="w-full hidden">
+        <div class="textarea-wrapper">
+          <textarea id="text-response" class="text-response-input" placeholder="이곳에 의견을 입력해 주세요..." maxlength="80"></textarea>
+          <span id="text-char-count" class="char-counter">0/80</span>
+        </div>
+        
+        <!-- 포스트잇 색상 선택기 -->
+        <label class="mb-4">포스트잇 색상 선택</label>
+        <div id="color-picker" class="color-picker">
+          <!-- js에서 동적으로 생성 -->
+        </div>
+
+        <button id="submit-text-btn" class="btn btn-primary w-full">의견 제출하기</button>
+      </div>
+    </div>
+
+    <!-- 제출 완료 화면 -->
+    <div id="state-submitted" class="card waiting-screen hidden">
+      <div class="success-icon">✓</div>
+      <h3>제출이 완료되었습니다!</h3>
+      <p class="text-secondary mt-4">진행자가 다음 질문으로 넘어가기를 기다리고 있습니다.</p>
+    </div>
+  </div>
+
+  <!-- DB 모듈 및 비즈니스 로직 -->
+  <script src="js/db.js"></script>
+  <script src="js/participant.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>실시간 참여형 소통 도구 - 결과 디스플레이</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body style="overflow: hidden;">
+
+  <div class="display-layout">
+    
+    <!-- 1. 디스플레이 헤더 -->
+    <div class="display-header">
+      <div class="display-title-group">
+        <!-- 질문 내용이 동적으로 들어옴 -->
+        <h1 id="display-question" class="display-question-text">참여를 대기하고 있습니다</h1>
+      </div>
+      
+      <div class="display-room-info">
+        <div class="display-join-guide">
+          접속 주소: <span id="join-url-text">불러오는 중...</span>
+        </div>
+        <div id="display-code-badge" class="display-room-code">----</div>
+      </div>
+    </div>
+
+    <!-- 2. 메인 시각화 영역 -->
+    <div class="display-content">
+      
+      <!-- 2.1 시작 대기 상태 -->
+      <div id="display-empty" class="display-empty-state">
+        <div class="display-empty-logo"></div>
+        <h2 class="display-empty-title">잠시 후 시작합니다</h2>
+        <p class="display-empty-subtitle">스마트폰으로 상단의 접속 주소에 접속한 뒤 코드를 입력해 주세요.</p>
+      </div>
+
+      <!-- 2.2 선택형 결과 (Chart.js) -->
+      <div id="display-chart-section" class="display-chart-wrapper hidden">
+        <canvas id="result-chart"></canvas>
+      </div>
+
+      <!-- 2.3 서답형 결과 (포스트잇 보드) -->
+      <div id="display-note-board" class="display-note-board hidden">
+        <!-- 포스트잇들이 절대 좌표로 랜덤 배치됨 -->
+      </div>
+
+    </div>
+
+    <!-- 3. 디스플레이 푸터 -->
+    <div class="display-footer">
+      <div class="app-logo" style="font-size: 1.25rem;">
+        <span class="logo-icon" style="width:18px; height:18px;"></span>
+        Antigravity Mentimeter
+      </div>
+      <div class="display-total-responses">
+        참여 완료: <span id="total-response-count">0</span>명
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 포스트잇 강조 연출용 오버레이 & 중앙 카드 컨테이너 -->
+  <div id="spotlight-overlay" class="spotlight-overlay"></div>
+  <div id="highlighted-note-container" class="highlighted-note-container">
+    <!-- 강조된 포스트잇 카드가 복사 렌더링됨 -->
+  </div>
+
+  <!-- DB 및 로직 모듈 -->
+  <script src="js/db.js"></script>
+  <script src="js/display.js"></script>
+</body>
+</html>

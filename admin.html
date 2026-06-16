@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>실시간 참여형 소통 도구 - 관리자 콘솔</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 1. 관리자 상단 헤더 -->
+  <header class="app-header">
+    <div class="app-logo">
+      <span class="logo-icon"></span>
+      Antigravity Mentimeter - Admin
+    </div>
+    <div id="admin-room-status" class="hidden">
+      <span>방 코드: <strong id="header-room-code" style="color:var(--color-primary);">----</strong></span>
+      <span style="margin-left: 1.5rem; color:var(--text-secondary);">방 제목: <span id="header-room-title">--</span></span>
+    </div>
+  </header>
+
+  <!-- 2. 방 개설 화면 (로그인/조인 전) -->
+  <div id="admin-setup-section" class="join-container">
+    <div class="join-card" style="max-width: 480px;">
+      <h1 class="join-title">방 만들기</h1>
+      <p class="join-subtitle">새로운 참여형 방을 생성하고 시작합니다.</p>
+      
+      <div class="input-group">
+        <label for="setup-room-code">방 코드 (영숫자 4~8자)</label>
+        <input type="text" id="setup-room-code" placeholder="예: CLASS1" maxlength="8" style="text-align: center; text-transform: uppercase;">
+      </div>
+
+      <div class="input-group">
+        <label for="setup-room-title">방 제목</label>
+        <input type="text" id="setup-room-title" placeholder="예: 금요 소통 시간">
+      </div>
+      
+      <button id="create-room-btn" class="btn btn-primary w-full">방 개설하고 시작하기</button>
+      <div id="setup-error" class="text-danger mt-4 text-center hidden"></div>
+    </div>
+  </div>
+
+  <!-- 3. 관리자 메인 레이아웃 (방 개설 후) -->
+  <div id="admin-main-section" class="admin-layout hidden">
+    
+    <!-- 3.1 왼쪽 사이드바: 질문 리스트 편집 -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-title-row">
+        <h3>질문 목록</h3>
+        <button id="open-add-q-modal-btn" class="btn btn-primary btn-sm">+ 질문 추가</button>
+      </div>
+      
+      <ul id="q-edit-list" class="q-edit-list">
+        <!-- 드래그 정렬 가능한 문항 리스트가 동적으로 렌더링됨 -->
+      </ul>
+      <p id="q-empty-msg" class="text-muted text-center" style="font-size:0.85rem;">등록된 질문이 없습니다. 질문을 추가하세요.</p>
+    </aside>
+
+    <!-- 3.2 오른쪽 메인 영역: 대시보드 및 탭 구성 -->
+    <main class="admin-main">
+      
+      <!-- 탭 내비게이션 -->
+      <div class="admin-tabs">
+        <button class="tab-btn active" data-tab="tab-control">진행 관리</button>
+        <button class="tab-btn" data-tab="tab-results">결과 및 다운로드</button>
+        <button class="tab-btn" data-tab="tab-settings">설정 및 연동</button>
+      </div>
+
+      <!-- 탭 1: 진행 관리 -->
+      <div id="tab-control" class="tab-content active">
+        <div class="dashboard-grid">
+          
+          <!-- 좌측: 현재 진행 통제 -->
+          <div>
+            <div class="panel-title">
+              현재 활성화된 질문
+              <span id="live-indicator" class="live-badge hidden">디스플레이 송출 중</span>
+            </div>
+
+            <div id="active-q-detail" class="card" style="min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+              <!-- 현재 질문 상태 정보 -->
+              <h2 id="active-q-text" style="font-size: 1.5rem; margin-bottom: 1rem;">활성화된 질문이 없습니다.</h2>
+              <p id="active-q-type-label" class="text-secondary mb-4">왼쪽 목록에서 송출할 질문을 선택해 주세요.</p>
+              <button id="clear-active-btn" class="btn btn-secondary btn-sm hidden">송출 중단 (화면 비우기)</button>
+            </div>
+
+            <!-- 서답형 응답 리스트 (포스트잇 강조/삭제 관리) -->
+            <div id="admin-notes-section" class="mt-4 hidden">
+              <div class="panel-title">참여자 의견 목록 (클릭 시 디스플레이에 강조 노출)</div>
+              <div id="admin-notes-grid" class="admin-notes-grid">
+                <!-- 포스트잇 목록 렌더링 -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측: 요약 통계 -->
+          <div>
+            <div class="panel-title">참여 현황</div>
+            <div class="stat-box">
+              <div id="stat-responses-count" class="stat-value">0</div>
+              <div class="stat-label">현재 질문 제출 수</div>
+            </div>
+            
+            <div class="card mt-4">
+              <h4 style="margin-bottom: 0.75rem;">바로가기 링크</h4>
+              <div class="flex flex-col gap-2">
+                <button id="open-display-btn" class="btn btn-secondary btn-sm w-full">📺 결과 디스플레이 열기</button>
+                <button id="open-participant-btn" class="btn btn-secondary btn-sm w-full">📱 참여자 화면 열기</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 탭 2: 결과 요약 -->
+      <div id="tab-results" class="tab-content">
+        <div class="panel-title">
+          문항별 응답 요약
+          <button id="download-csv-btn" class="btn btn-primary btn-sm">📥 전체 데이터 CSV 다운로드</button>
+        </div>
+        
+        <div id="results-summary-container" class="flex flex-col gap-4">
+          <!-- 문항별 결과가 동적으로 들어감 -->
+        </div>
+      </div>
+
+      <!-- 탭 3: 설정 -->
+      <div id="tab-settings" class="tab-content">
+        <div class="panel-title">백엔드 연동 설정</div>
+        
+        <div class="card mb-4" id="mode-badge-card" style="background-color: rgba(0, 180, 216, 0.1); border-color: var(--color-primary);">
+          <h4 style="color: var(--color-primary); margin-bottom: 0.5rem;">작동 모드: 로컬 오프라인 (데모 모드)</h4>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);">
+            현재 구글 시트 연동이 설정되지 않아 로컬 브라우저 탭 간에만 실시간 통신이 작동합니다.<br>
+            다른 스마트폰이나 PC의 외부 청중들과 실시간 소통을 진행하려면 구글 스프레드시트 배포 배너의 웹앱 URL을 연동하세요.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="input-group">
+            <label for="settings-gas-url">Google Apps Script 웹앱 URL</label>
+            <input type="url" id="settings-gas-url" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+          <div class="flex gap-2">
+            <button id="save-gas-btn" class="btn btn-primary">저장 및 동기화</button>
+            <button id="reset-gas-btn" class="btn btn-secondary">초기화 (로컬 모드로 복원)</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- 4. 질문 추가 모달창 -->
+  <div id="add-q-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">질문 추가</h3>
+        <button id="close-add-q-modal" class="modal-close">&times;</button>
+      </div>
+      
+      <div class="input-group">
+        <label for="q-type-select">질문 유형</label>
+        <select id="q-type-select">
+          <option value="choice">선택형 (객관식)</option>
+          <option value="text">서답형 (포스트잇 의견 수집)</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label for="q-text-input">질문 내용</label>
+        <input type="text" id="q-text-input" placeholder="예: 오늘 기분은 어떠신가요?" required>
+      </div>
+
+      <!-- 선택형 전용 옵션 리스트 편집 영역 -->
+      <div id="q-options-area" class="input-group">
+        <label>선택지 구성</label>
+        <div id="q-options-list" class="form-options-list">
+          <!-- 옵션 행이 들어감 -->
+        </div>
+        <button id="add-option-row-btn" class="btn btn-secondary btn-sm mt-4" style="align-self: flex-start;">+ 선택지 추가</button>
+      </div>
+
+      <div class="flex gap-2 mt-4" style="justify-content: flex-end;">
+        <button id="cancel-q-btn" class="btn btn-secondary">취소</button>
+        <button id="submit-q-btn" class="btn btn-primary">추가하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DB 모듈 및 관리자 비즈니스 로직 -->
+  <script src="js/db.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
